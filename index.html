@@ -4333,8 +4333,25 @@ function toggleRole() {
         location.reload();
       }
 
-      function applyUpdate() {
+      // 重載上限。防的是這個情境：重載後快取沒換成功，頁面版本仍是舊的、
+      // 版本檔已經是新的 → 又偵測到不一致 → 再重載 → 無限迴圈。
+      // 那會發生在夥伴的手機上，比慢嚴重太多。試三次還沒換過去就放棄，
+      // 停在舊版（慢但可用），把問題留給自我移除開關處理。
+      function tooManyAttempts(target) {
+        var key = 'hnUpdTries_' + target;
+        var n = 0;
+        try { n = parseInt(sessionStorage.getItem(key) || '0', 10) || 0; } catch (e) {}
+        if (n >= 3) {
+          console.warn('已重載 ' + n + ' 次仍停在 ' + VERSION + '，放棄更新到 ' + target);
+          return true;
+        }
+        try { sessionStorage.setItem(key, String(n + 1)); } catch (e) {}
+        return false;
+      }
+
+      function applyUpdate(target) {
         if (applying) return;
+        if (tooManyAttempts(target || 'unknown')) return;
         applying = true;
         navigator.serviceWorker.getRegistration()
           .then(function (reg) {
@@ -4368,7 +4385,7 @@ function toggleRole() {
               } catch (e) {}
             }
             register();
-            if (v && v.version && v.version !== VERSION) applyUpdate();
+            if (v && v.version && v.version !== VERSION) applyUpdate(v.version);
           })
           .catch(function () {
             // 網路拿不到版本檔（離線等）→ 照常註冊，維持現有行為
