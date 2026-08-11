@@ -304,6 +304,15 @@
   </style>
 </head>
 <body>
+  <!-- 測試站專用標示。正式站沒有這條 —— 它的用途是讓「我現在開的是哪一個站、
+       手上是哪一版」變成看得見的事實，而不是靠猜。
+       版本字串由 bump.sh 跟 sw.js / version.json 一起換。 -->
+  <div id="hnTestBanner" style="
+    background:#1D292E; color:#FFCC32; font-size:12px; letter-spacing:.04em;
+    text-align:center; padding:6px 10px; font-weight:500;
+    padding-top:calc(env(safe-area-inset-top) + 6px);">
+    測試站 · 版本 <span id="hnVerLabel">—</span>
+  </div>
   <datalist id="dl-names"></datalist>
   <datalist id="dl-ytIds"></datalist>
   <datalist id="dl-countries"></datalist>
@@ -4394,6 +4403,10 @@ function toggleRole() {
       }
 
       window.addEventListener('load', function () {
+        // 版本標示由這裡填 —— 單一來源，避免「版本號說變了、內容其實沒變」
+        var lbl = document.getElementById('hnVerLabel');
+        if (lbl) lbl.textContent = VERSION;
+
         var justUpdated = false;
         try {
           justUpdated = sessionStorage.getItem('hnJustUpdated') === '1';
