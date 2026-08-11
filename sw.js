@@ -7,7 +7,7 @@
 // stale-while-revalidate（先給舊資料），而那在規格階段已經被否決，
 // 理由是排班是協調型工具，錯的資料比慢的資料傷害大。
 
-const VERSION = '2026-08-07i';
+const VERSION = '2026-08-07j';
 const SHELL_CACHE = 'hn-shell-' + VERSION;
 
 const SHELL_ASSETS = [

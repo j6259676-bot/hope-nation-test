@@ -4270,7 +4270,7 @@ function toggleRole() {
     // ============================================================
     (function () {
       // 這三個值必須同步：本檔的 VERSION、sw.js 的 VERSION、version.json 的 version
-      var VERSION = '2026-08-07i';
+      var VERSION = '2026-08-07j';
       var applying = false;
 
       function showUpdatedToast(ver) {
@@ -4308,21 +4308,22 @@ function toggleRole() {
       function selfRemove() {
         if (!('serviceWorker' in navigator)) return;
         try { sessionStorage.setItem('hnRemoved', '1'); } catch (e) {}
+        var removedSomething = false;
         navigator.serviceWorker.getRegistrations()
           .then(function (regs) {
+            if (regs.length) removedSomething = true;
             return Promise.all(regs.map(function (r) { return r.unregister(); }));
           })
           .then(function () { return caches.keys(); })
           .then(function (keys) {
+            if (keys.length) removedSomething = true;
             return Promise.all(keys.map(function (k) { return caches.delete(k); }));
           })
           .then(function () {
-            // 只重載一次：重載後 version.json 仍是移除狀態，
-            // 但下方 checkVersion 會因為 hnRemoved 旗標而不再重載
-            var already = false;
-            try { already = sessionStorage.getItem('hnReloadedAfterRemove') === '1'; } catch (e) {}
-            if (already) return;
-            try { sessionStorage.setItem('hnReloadedAfterRemove', '1'); } catch (e) {}
+            // 只有真的移除了東西才重載。本來就乾淨還重載，只是讓畫面白閃一下 ——
+            // 而停止鍵是主日出事時用的，那個當下畫面一直閃只會讓人更慌。
+            // 這也保證了「最多重載一次」：重載後已無註冊與快取，就不會再重載。
+            if (!removedSomething) return;
             location.reload();
           })
           .catch(function (e) { console.warn('自我移除失敗:', e); });
@@ -4392,10 +4393,7 @@ function toggleRole() {
             if (v && v.removeServiceWorker) { selfRemove(); return; }
             // 移除旗標收回了 → 清掉本機狀態，恢復正常註冊
             if (removed) {
-              try {
-                sessionStorage.removeItem('hnRemoved');
-                sessionStorage.removeItem('hnReloadedAfterRemove');
-              } catch (e) {}
+              try { sessionStorage.removeItem('hnRemoved'); } catch (e) {}
             }
             register();
             if (v && v.version && v.version !== VERSION) applyUpdate(v.version);
