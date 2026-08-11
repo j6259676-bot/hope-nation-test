@@ -307,11 +307,14 @@
   <!-- 測試站專用標示。正式站沒有這條 —— 它的用途是讓「我現在開的是哪一個站、
        手上是哪一版」變成看得見的事實，而不是靠猜。
        版本字串由 bump.sh 跟 sw.js / version.json 一起換。 -->
+  <!-- 釘在右下角而不是頂端：頂端會蓋住 App 自己的分頁列（記錄/查詢/排班/連結）。
+       pointer-events:none 讓點擊穿透，不擋任何操作。 -->
   <div id="hnTestBanner" style="
-    position:sticky; top:0; z-index:99998;
-    background:#1D292E; color:#FFCC32; font-size:12px; letter-spacing:.04em;
-    text-align:center; padding:6px 10px; font-weight:500;
-    padding-top:calc(env(safe-area-inset-top) + 6px);">
+    position:fixed; right:8px; bottom:calc(env(safe-area-inset-bottom) + 8px);
+    z-index:99998; pointer-events:none;
+    background:rgba(29,41,46,.88); color:#FFCC32;
+    font-size:11px; letter-spacing:.03em; font-weight:500;
+    padding:5px 10px; border-radius:999px;">
     測試站 · 版本 <span id="hnVerLabel">—</span>
   </div>
   <datalist id="dl-names"></datalist>
