@@ -315,7 +315,7 @@
     background:rgba(29,41,46,.88); color:#FFCC32;
     font-size:11px; letter-spacing:.03em; font-weight:500;
     padding:5px 10px; border-radius:999px;">
-    測試站 · 版本 <span id="hnVerLabel">—</span>
+    測試站 · 版本 <span class="hn-ver">—</span>
   </div>
   <datalist id="dl-names"></datalist>
   <datalist id="dl-ytIds"></datalist>
@@ -338,6 +338,14 @@
 
   <div class="nav"><div class="nav-inner" id="navBar"></div></div>
   <div class="main" id="mainContent"></div>
+  <!-- 常駐版本標示。目的是讓「夥伴手上是哪一版」隨時查得到，而不是只在更新那
+       兩秒閃一次 —— 錯過就又回到不確定的狀態。夥伴回報問題時第一句可以問
+       「你畫面上寫幾號」，立刻分辨是程式壞了還是卡在舊版。 -->
+  <div id="hnVersionFooter" style="
+    text-align:center; font-size:11px; color:var(--muted); letter-spacing:.03em;
+    padding:20px 12px calc(env(safe-area-inset-bottom) + 24px);">
+    版本 <span class="hn-ver">—</span>
+  </div>
   <div id="toast" class="toast hidden"></div>
   <div id="loading" class="loading-overlay hidden">載入中...</div>
   <div id="acDrop" style="display:none;position:fixed;z-index:300;background:var(--black);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,0.35);overflow:hidden;max-height:320px;overflow-y:auto;width:260px"></div>
@@ -4270,7 +4278,7 @@ function toggleRole() {
     // ============================================================
     (function () {
       // 這三個值必須同步：本檔的 VERSION、sw.js 的 VERSION、version.json 的 version
-      var VERSION = '2026-08-07j';
+      var VERSION = '2026-08-12·9081a8';
       var applying = false;
 
       function showUpdatedToast(ver) {
@@ -4405,9 +4413,10 @@ function toggleRole() {
       }
 
       window.addEventListener('load', function () {
-        // 版本標示由這裡填 —— 單一來源，避免「版本號說變了、內容其實沒變」
-        var lbl = document.getElementById('hnVerLabel');
-        if (lbl) lbl.textContent = VERSION;
+        // 版本標示由這裡填 —— 單一來源，避免「版本號說變了、內容其實沒變」。
+        // 用 class 是因為可能有多處要顯示（測試站角落標籤 ＋ 頁尾）。
+        var labels = document.querySelectorAll('.hn-ver');
+        for (var i = 0; i < labels.length; i++) labels[i].textContent = VERSION;
 
         var justUpdated = false;
         try {
