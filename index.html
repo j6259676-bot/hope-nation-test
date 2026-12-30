@@ -5520,10 +5520,11 @@ function toggleRole() {
       function place() {
         var vw = innerWidth, vh = innerHeight, ch = call.offsetHeight, cw = call.offsetWidth, b = box(targets[0]);
         var key = [vw, vh, ch, Math.round(b.h)].join();
-        if (key !== fitKey) { // 目標加說明卡放不下，才把示範畫面往上捲；有第二個圈（手冊）時頁頭要留著
+        if (key !== fitKey) { // 目標加說明卡放不下，才把示範畫面往上捲；有第二個圈（手冊）時最多捲到它還看得到
           fitKey = key; stage.scrollTop = 0; b = box(targets[0]);
           var over = b.y + b.h + 14 + ch + 14 - vh, room = b.y - stage.querySelector('.nav').offsetHeight - 8;
-          if (over > 0 && targets.length === 1) { stage.scrollTop = Math.min(over, Math.max(0, room)); b = box(targets[0]); }
+          if (targets.length > 1) room = Math.min(room, box(targets[1]).y - 4);
+          if (over > 0) { stage.scrollTop = Math.min(over, Math.max(0, room)); b = box(targets[0]); }
         }
         var holes = [b].concat(targets.slice(1).map(box)), d = holes.map(rr).join('');
         path.setAttribute('d', 'M0 0H' + vw + 'V' + vh + 'H0z' + d); rings.setAttribute('d', d);
@@ -5585,7 +5586,7 @@ function toggleRole() {
     // ============================================================
     (function () {
       // 這三個值必須同步：本檔的 VERSION、sw.js 的 VERSION、version.json 的 version
-      var VERSION = '2026-12-30·2dde4b';
+      var VERSION = '2026-12-30·dde987';
       var applying = false;
 
       function showUpdatedToast(ver) {
